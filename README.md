@@ -28,10 +28,10 @@ GameVault.Tests - Basic tests
    cd GameVault.API
    dotnet run
 2.Run the UI (in a new terminal): 
-  bash
+  ```bash
   cd GameVault.UI
   dotnet run
-3.Open http://localhost:5235 in your browser
+
 
 
 
