@@ -1,0 +1,268 @@
+﻿@page "/games"
+@using GameVault.UI.Services
+@using GameVault.UI.Models
+@inject GameService GameService
+
+<style>
+    .game-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 400px;
+        margin-bottom: 2rem;
+    }
+
+    .form-control {
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    button {
+        padding: 0.5rem 1rem;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+    .game-list {
+        list-style: none;
+        padding: 0;
+    }
+
+        .game-list li {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+    .game-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+</style>
+
+<h3>Games Management</h3>
+
+@if (isLoading)
+{
+    <p><em>Loading games...</em></p>
+}
+else if (games.Count == 0)
+{
+    <p><em>No games found.</em></p>
+}
+else
+{
+
+    <h4>Game Library</h4>
+    <ul class="game-list">
+        @foreach (var game in games)
+        {
+            <li>
+                <span>@game.title - @game.genre</span>
+                <div class="game-actions">
+                    <button @onclick="() => EditGame(game)" class="btn-edit">Edit</button>
+                    <button @onclick="() => DeleteGame(game.gameId)" disabled="@isBusy" class="btn-delete">Delete</button>
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+<h3>@(isEditMode ? "Edit Game" : "Add Game")</h3>
+
+
+<EditForm EditContext="@editContext" OnValidSubmit="SaveGame">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="game-form">
+        <InputText class="form-control" @bind-Value="newGameModel.title" placeholder="Game Title" />
+        <ValidationMessage For="@(() => newGameModel.title)" />
+
+        <InputText class="form-control" @bind-Value="newGameModel.developer" placeholder="Developer" />
+        <ValidationMessage For="@(() => newGameModel.developer)" />
+
+        <InputText class="form-control" @bind-Value="newGameModel.genre" placeholder="Genre" />
+        <ValidationMessage For="@(() => newGameModel.genre)" />
+
+        <InputText class="form-control" @bind-Value="newGameModel.platform" placeholder="Platform" />
+        <ValidationMessage For="@(() => newGameModel.platform)" />
+
+        <button type="submit" disabled="@isBusy">
+            @if (isBusy)
+            {
+                <span>@(isEditMode ? "Updating..." : "Adding...")</span>
+            }
+            else
+            {
+                <span>@(isEditMode ? "Update Game" : "Add Game")</span>
+            }
+        </button>
+
+        @if (isEditMode)
+        {
+            <button type="button" @onclick="CancelEdit">Cancel</button>
+        }
+    </div>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <p style="color: green; margin-top: 10px;">Success: @successMessage</p>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p style="color: red; margin-top: 10px;">Error: @errorMessage</p>
+}
+
+@code {
+    private List<Game> games = new();
+    private Game newGameModel = new();
+    private EditContext editContext = null!;
+
+    private bool isLoading = true;
+    private bool isBusy = false;
+    private bool isEditMode = false;
+    private int editingGameId = 0;
+
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(newGameModel);
+        await LoadGames();
+        await base.OnInitializedAsync();
+    }
+
+    private async Task LoadGames()
+    {
+        isLoading = true;
+        try
+        {
+            games = await GameService.GetGamesAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to load games: {ex.Message}";
+            games = new List<Game>();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+
+    private void CancelEdit()
+    {
+        isEditMode = false;
+        editingGameId = 0;
+        newGameModel = new Game();
+        editContext = new EditContext(newGameModel);
+        StateHasChanged();
+    }
+   
+    private async Task SaveGame()
+    {
+        Console.WriteLine("SaveGame method called!");
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        isBusy = true;
+
+        try
+        {
+            Console.WriteLine($"isEditMode: {isEditMode}");
+            Console.WriteLine($"Game title: {newGameModel.title}");
+
+            if (isEditMode)
+            {
+                await GameService.UpdateGameAsync(newGameModel);
+                successMessage = $"Game '{newGameModel.title}' successfully updated.";
+                isEditMode = false;
+                editingGameId = 0;
+            }
+            else
+            {
+                await GameService.AddGameAsync(newGameModel);
+                successMessage = $"Game '{newGameModel.title}' successfully added.";
+            }
+
+            // Reset form
+            newGameModel = new Game();
+            editContext = new EditContext(newGameModel);
+
+            await LoadGames();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to save game: {ex.Message}";
+            Console.WriteLine($"Error in SaveGame: {ex.Message}");
+        }
+        finally
+        {
+            isBusy = false;
+            StateHasChanged();
+        }
+    }
+
+    private void EditGame(Game game)
+    {
+        isEditMode = true;
+        editingGameId = game.gameId;
+
+        newGameModel = new Game
+        {
+            gameId = game.gameId,
+            title = game.title,
+            developer = game.developer,
+            genre = game.genre,
+            platform = game.platform
+        };
+
+        editContext = new EditContext(newGameModel);
+        StateHasChanged();
+    }
+
+    private async Task DeleteGame(int id)
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        isBusy = true;
+
+        try
+        {
+            await GameService.DeleteGameAsync(id);
+            successMessage = "Game successfully deleted.";
+            await LoadGames();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to delete game: {ex.Message}";
+        }
+        finally
+        {
+            isBusy = false;
+            StateHasChanged();
+        }
+    }
+
+
+}

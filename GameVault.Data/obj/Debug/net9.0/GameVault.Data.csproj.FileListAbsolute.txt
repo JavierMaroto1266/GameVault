@@ -1,0 +1,14 @@
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.csproj.AssemblyReference.cache
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.AssemblyInfoInputs.cache
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.AssemblyInfo.cs
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.csproj.CoreCompileInputs.cache
+C:\Users\javma\Desktop\GameVault\GameVault.Data\bin\Debug\net9.0\GameVault.Data.deps.json
+C:\Users\javma\Desktop\GameVault\GameVault.Data\bin\Debug\net9.0\GameVault.Data.runtimeconfig.json
+C:\Users\javma\Desktop\GameVault\GameVault.Data\bin\Debug\net9.0\GameVault.Data.dll
+C:\Users\javma\Desktop\GameVault\GameVault.Data\bin\Debug\net9.0\GameVault.Data.pdb
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.dll
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\refint\GameVault.Data.dll
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.pdb
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\GameVault.Data.genruntimeconfig.cache
+C:\Users\javma\Desktop\GameVault\GameVault.Data\obj\Debug\net9.0\ref\GameVault.Data.dll

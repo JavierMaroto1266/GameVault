@@ -1,0 +1,277 @@
+﻿@using GameVault.UI.Services
+@using GameVault.UI.Models
+@using Microsoft.AspNetCore.Components.Forms
+
+@page "/users"
+@inject UserService UserService
+@inject IJSRuntime JSRuntime
+
+<style>
+    .user-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 400px;
+        margin-bottom: 2rem;
+    }
+
+    .form-control {
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    button {
+        padding: 0.5rem 1rem;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+    .btn-cancel {
+        background-color: #6c757d;
+    }
+
+        .btn-cancel:hover {
+            background-color: #545b62;
+        }
+
+    .user-list {
+        list-style: none;
+        padding: 0;
+    }
+
+        .user-list li {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+    .user-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+</style>
+
+<h3>@(isEditMode ? "Edit User" : "Add User")</h3>
+
+<EditForm EditContext="@editContext" OnValidSubmit="SaveUser">
+    <DataAnnotationsValidator />
+
+    <div class="user-form">
+        <InputText class="form-control" @bind-Value="newUserModel.Username" placeholder="Username" />
+        <ValidationMessage For="@(() => newUserModel.Username)" />
+
+        <InputText class="form-control" @bind-Value="newUserModel.Email" placeholder="Email" />
+        <ValidationMessage For="@(() => newUserModel.Email)" />
+
+        <button type="submit" disabled="@isBusy">
+            @if (isBusy)
+            {
+                <span>@(isEditMode ? "Updating..." : "Adding...")</span>
+            }
+            else
+            {
+                <span>@(isEditMode ? "Update User" : "Add User")</span>
+            }
+        </button>
+
+        @if (isEditMode)
+        {
+            <button type="button" @onclick="CancelEdit">Cancel</button>
+        }
+    </div>
+
+    <ValidationSummary />
+</EditForm>
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <p style="color: green; margin-top: 10px;">Success: @successMessage</p>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p style="color: red; margin-top: 10px;">Error: @errorMessage</p>
+}
+
+@if (isLoading)
+{
+    <p><em>Loading users...</em></p>
+}
+else if (users == null || users.Count == 0)
+{
+    <p><em>No users found.</em></p>
+}
+else
+{
+
+    <h4>Current Users</h4>
+    <ul class="user-list">
+        @foreach (var user in users)
+        {
+            <li>
+                <span>@user.Username (@user.Email)</span>
+                <div class="user-actions">
+                    <button @onclick="() => EditUser(user)">Edit</button>
+                    <button @onclick="() => DeleteUser(user.UserId)" disabled="@isBusy">Delete</button>
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<User> users = new();
+    private User newUserModel = new();
+    private EditContext editContext = null!;
+
+    private bool isLoading = true;
+    private bool isBusy = false;
+    private bool isEditMode = false;
+    private int editingUserId = 0;
+
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    // ------------------------------
+    // Lifecycle
+    // ------------------------------
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(newUserModel);
+        base.OnInitialized();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    // ------------------------------
+    // Methods
+    // ------------------------------
+    private async Task LoadUsers()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            users = await UserService.GetUsersAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to load users: {ex.Message}";
+            users = new();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged(); // Ensure UI updates
+        }
+    }
+
+    private async Task SaveUser()
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        isBusy = true;
+
+        try
+        {
+            if (isEditMode)
+            {
+                await UserService.UpdateUserAsync(newUserModel);
+                successMessage = $"User '{newUserModel.Username}' successfully updated.";
+                isEditMode = false;
+                editingUserId = 0;
+            }
+            else
+            {
+                await UserService.AddUserAsync(newUserModel);
+                successMessage = $"User '{newUserModel.Username}' successfully added.";
+            }
+
+            // Reset form
+            newUserModel = new User();
+            editContext = new EditContext(newUserModel);
+
+            await LoadUsers();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to save user: {ex.Message}";
+        }
+        finally
+        {
+            isBusy = false;
+            StateHasChanged(); // Ensure UI updates
+        }
+    }
+
+    private void EditUser(User user)
+    {
+        isEditMode = true;
+        editingUserId = user.UserId;
+
+        newUserModel = new User
+        {
+            UserId = user.UserId,
+            Username = user.Username,
+            Email = user.Email
+        };
+
+        editContext = new EditContext(newUserModel);
+        StateHasChanged(); // Ensure UI updates
+    }
+
+    private void CancelEdit()
+    {
+        isEditMode = false;
+        editingUserId = 0;
+        newUserModel = new User();
+        editContext = new EditContext(newUserModel);
+        StateHasChanged(); // Ensure UI updates
+    }
+
+    private async Task DeleteUser(int id)
+    {
+        if (!await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to delete this user?"))
+            return;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        isBusy = true;
+
+        try
+        {
+            await UserService.DeleteUserAsync(id);
+            successMessage = "User successfully deleted.";
+            await LoadUsers();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to delete user: {ex.Message}";
+        }
+        finally
+        {
+            isBusy = false;
+            StateHasChanged(); // Ensure UI updates
+        }
+    }
+}

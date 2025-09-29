@@ -1,0 +1,69 @@
+﻿@page "/about"
+
+<style>
+    .about-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .feature-list, .tech-list {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid #007bff;
+    }
+
+        .feature-list li, .tech-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 0.5rem;
+        }
+
+    h1 {
+        color: #2c3e50;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 0.5rem;
+    }
+
+    h3 {
+        color: #34495e;
+        margin-top: 1.5rem;
+    }
+</style>
+
+<div class="about-container">
+    <h1>About GameVault</h1>
+
+    <p>GameVault is a full-stack web application built with Blazor and ASP.NET Core that helps you manage your game collection and users.</p>
+
+    <div class="features-grid">
+        <div class="feature-list">
+            <h3>Features</h3>
+            <ul>
+                <li>Game Collection Management</li>
+                <li>User Management</li>
+                <li>CRUD Operations</li>
+                <li>Data Validation</li>
+                <li>Responsive Design</li>
+            </ul>
+        </div>
+
+        <div class="tech-list">
+            <h3>Technologies Used</h3>
+            <ul>
+                <li>Blazor WebAssembly</li>
+                <li>ASP.NET Core Web API</li>
+                <li>Entity Framework Core</li>
+                <li>SQL Server</li>
+                <li>Bootstrap Icons</li>
+            </ul>
+        </div>
+    </div>
+</div>
