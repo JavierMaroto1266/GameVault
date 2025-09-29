@@ -16,6 +16,11 @@ This is my first full-stack project where I learned how to build a complete web 
 - Entity Framework Core
 - SQL Server
 
+## Project Structure
+GameVault.API - Backend REST API
+GameVault.UI - Blazor frontend
+GameVault.Data - Database models
+GameVault.Tests - Basic tests
 
 ## How to Run
 1. Run the API:
@@ -28,8 +33,5 @@ This is my first full-stack project where I learned how to build a complete web 
   dotnet run
 3.Open http://localhost:5235 in your browser
 
-------Project Structure---------
-GameVault.API - Backend REST API
-GameVault.UI - Blazor frontend
-GameVault.Data - Database models
-GameVault.Tests - Basic tests
+
+
